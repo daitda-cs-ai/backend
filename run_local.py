@@ -3,8 +3,8 @@
     python run_local.py          → 로컬 DB로 서버 실행 (http://127.0.0.1:8000/docs)
     python run_local.py --reset  → 로컬 DB를 지우고 처음부터 다시 만든 뒤 실행
 
-- DB 구조(db/schema.sql) 그대로 만들고, 백엔드 테이블(alembic) + 체험 계정 + 샘플 정책까지 넣습니다.
-  (테스트 코드 tests/conftest.py 와 같은 준비 과정)
+- DB 구조(db/schema.sql)와 시연 데이터(db/seed_demo.sql, db/seed_extra.sql: 가상 고객·주문·배송·결제)를 그대로 넣고,
+  백엔드 테이블(alembic) + 체험 계정 + 샘플 정책까지 준비합니다. 실제 배포 DB와 같은 순서예요.
 - 데이터는 백엔드 폴더의 .localdb/ 에 저장돼서 껐다 켜도 남습니다. 팀 DB에는 아무 영향이 없습니다.
 - AI는 mock(가짜 AI)으로 실행합니다. 실제 AI 서버를 쓰려면 --ai 를 붙이세요 (.env의 AI 설정 사용).
 - 필요한 패키지: pgserver (테스트용으로 이미 설치돼 있을 수 있음. 없으면 pip install pgserver)
@@ -34,8 +34,9 @@ with psycopg.connect(pg.get_uri(), autocommit=True) as c:
         c.execute(f"CREATE DATABASE {DB_NAME}")
 with psycopg.connect(pg.get_uri(DB_NAME), autocommit=True) as c:
     if not c.execute("SELECT 1 FROM information_schema.schemata WHERE schema_name = 'cs_chatbot'").fetchone():
-        c.execute((ROOT / "db" / "schema.sql").read_text(encoding="utf-8"))
-        print("DB 구조(db/schema.sql)를 만들었어요.")
+        for name in ("schema.sql", "seed_demo.sql", "seed_extra.sql"):     # 순서 중요: 구조 → 기본 시연 데이터 → 확장 시연 데이터
+            c.execute((ROOT / "db" / name).read_text(encoding="utf-8"))
+        print("DB 구조와 시연 데이터(db/schema.sql, seed_demo.sql, seed_extra.sql)를 넣었어요.")
 
 # 아래 설정이 .env 보다 우선합니다 (이 실행에서만)
 os.environ["DATABASE_URL"] = pg.get_uri(DB_NAME).replace("postgresql://", "postgresql+psycopg://", 1)
