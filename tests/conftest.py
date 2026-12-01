@@ -10,14 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 TEST_DB = "cs_chatbot_test"
 
 # 테스트 전용 임시 PostgreSQL (pgserver, 설치 없이 실행) — 팀 DB·.env에 영향 없음.
-# 팀 DB와 같은 구조를 만들려고 DB 담당자의 schema.sql 사본(tests/team_schema.sql)을 그대로 실행합니다.
+# 실제 DB와 같은 구조를 만들려고 레포의 DB 스키마(db/schema.sql)를 그대로 실행합니다 (사본을 두지 않음).
 # app을 불러오기 전에 설정해야 함.
 _tmp = Path(tempfile.mkdtemp(prefix="cs_chatbot_test_"))
 _pg = pgserver.get_server(_tmp / "pgdata", cleanup_mode="delete")
 with psycopg.connect(_pg.get_uri(), autocommit=True) as _c:
     _c.execute(f"CREATE DATABASE {TEST_DB}")
 with psycopg.connect(_pg.get_uri(TEST_DB), autocommit=True) as _c:
-    _c.execute((Path(__file__).with_name("team_schema.sql")).read_text(encoding="utf-8"))
+    _c.execute((ROOT / "db" / "schema.sql").read_text(encoding="utf-8"))
 
 os.environ["DATABASE_URL"] = _pg.get_uri(TEST_DB).replace("postgresql://", "postgresql+psycopg://", 1)
 os.environ["AI_MODE"] = "mock"

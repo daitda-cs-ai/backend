@@ -7,7 +7,7 @@ FastAPI + SQLAlchemy + Alembic. DB는 **팀 PostgreSQL**(DB 담당자의 `schema
 - 프론트엔드용 API 안내 (DAITDA 화면별): [docs/API.md](docs/API.md) — 서버 실행 후 http://localhost:8000/docs 에서도 확인
 - 모델·RAG 팀용 AI 서버 입출력 형식: [docs/AI_SERVER_CONTRACT.md](docs/AI_SERVER_CONTRACT.md)
 - 배포 (Render): [docs/DEPLOY.md](docs/DEPLOY.md) — 설정은 `render.yaml`
-- 팀 DB (스키마·ERD·데이터 사전): [One-Work-AI/DAITDA_WOO](https://github.com/One-Work-AI/DAITDA_WOO)
+- DB (스키마·ERD·데이터 사전·시연 데이터): [db/](db/) — 원래 팀 DB 레포(One-Work-AI/DAITDA_WOO)를 커밋 기록째 합친 폴더
 - 프론트엔드는 별도 레포에서 이 API를 호출합니다.
 
 ## 처음 실행하기 (Windows PowerShell, uv 사용)
@@ -95,12 +95,13 @@ app/
     document_parser.py   PDF·TXT·MD → 글자
     chunker.py           정책 글자 조각 나누기
     mock_ai.py, keyword_retriever.py, http_ai.py
+db/                    DB 스키마(schema.sql), 시연 데이터(seed_*.sql), ERD, 데이터 사전
 migrations/            Alembic (백엔드 전용 cs_backend 테이블만)
 scripts/               시연용 계정, 정책 등록, 시연 문의, 가짜 AI 서버
 policies/              실제 정책 문서를 넣는 폴더
 policies_sample/       시험용 샘플 정책 문서 (실제 정책 아님)
 storage/policies/      등록한 정책 파일 (자동 생성)
-tests/                 자동 테스트 (team_schema.sql = DB 담당자의 schema.sql 사본)
+tests/                 자동 테스트 (임시 PostgreSQL에 db/schema.sql을 그대로 실행)
 ```
 
 ## 다른 팀 결과물이 나오면 바꿀 곳
@@ -112,7 +113,7 @@ tests/                 자동 테스트 (team_schema.sql = DB 담당자의 schem
 | **다른 쇼핑몰 DB**에서 주문을 읽게 되면 | `app/plugins/order_source.py`에 클래스 추가 + `.env`의 `ORDER_SOURCE`. 고객을 어떻게 맞출지 정해야 함 |
 | **RAG 팀 조각 나누기 방식** | `app/plugins/chunker.py` |
 | **진짜 로그인** | `app/api/demo.py`만 바꾸면 됨 (나머지 API는 같은 토큰 사용) |
-| **팀 DB 구조(schema.sql)** 변경 | `app/models.py`의 팀 DB 테이블 정의를 맞추고, `tests/team_schema.sql`을 새 schema.sql로 바꾼 뒤 `pytest` |
+| **DB 구조(schema.sql)** 변경 | `db/schema.sql`을 고치고 `app/models.py`의 테이블 정의를 맞춘 뒤 `pytest` (같은 PR에서 함께) |
 
 ## 팀에서 정한 사항
 
