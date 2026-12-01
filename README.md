@@ -1,5 +1,20 @@
 # DAITDA CS 챗봇 — 백엔드
 
+> **출처:** 이 레포는 K-뉴딜 한화 내일아카데미의 One-Work-AI 팀 프로젝트(2026-09~10, DAITDA CS 챗봇)에서 시작했습니다.
+> 2026-12부터 김유민([yumimnmn](https://github.com/yumimnmn))이 개인 조직 [daitda-cs-ai](https://github.com/daitda-cs-ai)에서 실제로 쓸 수 있는 수준까지 이어서 완성하고 있습니다.
+> 팀 프로젝트 때의 커밋 기록과 작성자는 그대로 보존했습니다 (원본: One-Work-AI/OneWork-AI_backend, One-Work-AI/DAITDA_WOO).
+
+| 레포 | 역할 | 팀 프로젝트 때 주요 작성자 |
+|---|---|---|
+| **backend** (이 레포) | FastAPI 백엔드 + DB 스키마(`db/`) | yumimnmn(백엔드 설계·구현), zeon0xx0(상태 규칙·답변 수정 PR), woob0x(DB 설계·시연 데이터) |
+| [frontend](https://github.com/daitda-cs-ai/frontend) | Streamlit 화면 8개 | zeon0xx0(화면·API 연동), woob0x(UI 수정) |
+| ai-server (비공개) | RAG(BGE-m3 + 리랭커) + EXAONE-3.5-7.8B + LoRA | ldcqkqn(RAG 파이프라인·리랭커·API), ddongzz(평가·채점·LoRA 반영) |
+
+개인 조직으로 옮긴 뒤 바뀐 점은 커밋 기록과 PR에 남겨 두었습니다 (예: DB 레포를 `db/`로 합침, 테스트가 `db/schema.sql`을 직접 사용, 로컬 실행에 시연 데이터 포함).
+
+**가장 빠른 실행 (팀 DB 없이, 내 PC에서):** `uv sync` 후 `uv run python run_local.py --reset` → http://127.0.0.1:8000/docs
+(PostgreSQL 설치 없이 임시 DB를 띄우고 `db/`의 구조·시연 데이터를 넣습니다. 아래 '처음 실행하기'는 팀 DB에 접속하던 방식입니다.)
+
 FastAPI + SQLAlchemy + Alembic. DB는 **팀 PostgreSQL**(DB 담당자의 `schema.sql`로 만든 `cs_chatbot` 스키마)을 그대로 씁니다.
 팀 DB 값으로 계산할 수 없는 정보(채팅 종료 사유, 시연 표시)만 `cs_backend` 스키마의 작은 테이블 1개에 둡니다
 (아래 [팀 DB와 연결](#팀-db와-연결)).
