@@ -3,9 +3,11 @@
     uvicorn scripts.fake_ai_server:app --port 9000
     (백엔드 .env: AI_MODE=http, AI_SERVER_URL=http://localhost:9000)
 
-- POST /chat       팀 AI 서버(ddongzz/cs_chatbot)와 같은 형식 (AI_SERVER_FORMAT=chat, 기본)
-- POST /v1/answer  docs/AI_SERVER_CONTRACT.md 형식 (AI_SERVER_FORMAT=v1)
+- POST /v1/answer  docs/AI_SERVER_CONTRACT.md 형식 (AI_SERVER_FORMAT=v1, 기본)
+- POST /chat       팀 프로젝트 때 AI 서버(ddongzz/cs_chatbot)와 같은 형식 (AI_SERVER_FORMAT=chat)
 답변 내용은 mock AI와 같은 로직(키워드 검색 + 정책 문장)으로 만듭니다.
+/v1/answer의 판단(route)은 흉내만 냅니다: 키워드 신뢰도 0.8 이상이면 ANSWER, 아니면 REVIEW(LOW_CONFIDENCE).
+실제 AI 서버의 판단(상황 규칙·검색 점수·분류 신뢰도)은 ai-server에서 GPU로만 돌아갑니다.
 """
 import time
 
@@ -39,7 +41,11 @@ def chat(req: ChatRequest) -> ChatResponse:
 
 @app.post("/v1/answer", response_model=AIResult)
 def answer(req: AIRequest) -> AIResult:
-    return MockAIClient().answer(req)
+    result = MockAIClient().answer(req)
+    sure = min(result.category_confidence or 0, result.intent_confidence or 0) >= 0.8
+    return result.model_copy(update={"route": "ANSWER" if sure else "REVIEW",
+                                     "review_reasons": [] if sure else ["LOW_CONFIDENCE"],
+                                     "routing_version": "fake (keyword confidence 0.8)"})
 
 
 @app.get("/health")

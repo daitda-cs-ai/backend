@@ -29,7 +29,7 @@
 """
 from datetime import UTC, date, datetime
 
-from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, Integer, Numeric, Text
+from sqlalchemy import BigInteger, Boolean, Date, DateTime, FetchedValue, ForeignKey, Integer, Numeric, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import BACKEND_SCHEMA, TEAM_SCHEMA, Base
@@ -97,6 +97,7 @@ class Order(Base):
     status: Mapped[str] = mapped_column(Text, default="PENDING")
     total_amount: Mapped[int] = mapped_column(BigInteger)
     created_at: Mapped[datetime] = _ts(default=utcnow)
+    updated_at: Mapped[datetime | None] = _ts(server_default=FetchedValue())    # DB가 채움 (취소 시각 대신 씀)
 
     items: Mapped[list["OrderItem"]] = relationship(order_by="OrderItem.id", lazy="selectin")
     # 주문당 배송·결제·환불은 최대 1개 (팀 DB 규칙). 답변의 치환자를 채울 때만 읽음 (services/placeholders.py)
@@ -133,6 +134,8 @@ class Shipping(Base):
     tracking_number: Mapped[str | None] = mapped_column(Text)
     estimated_delivery_date: Mapped[date | None] = mapped_column(Date)
     status: Mapped[str] = mapped_column(Text, default="PREPARING")
+    shipped_at: Mapped[datetime | None] = _ts()
+    delivered_at: Mapped[datetime | None] = _ts()     # 반품 기한(7일)의 기준일 (운영정책 4.1)
 
 
 class Payment(Base):
@@ -146,6 +149,7 @@ class Payment(Base):
     amount: Mapped[int] = mapped_column(BigInteger)
     transaction_id: Mapped[str | None] = mapped_column(Text)
     paid_at: Mapped[datetime | None] = _ts()
+    updated_at: Mapped[datetime | None] = _ts(server_default=FetchedValue())   # 결제 취소·환불 완료 시각으로 씀 (팀 DB에 따로 칸이 없음)
 
 
 class Refund(Base):
@@ -157,6 +161,8 @@ class Refund(Base):
     refund_reason: Mapped[str] = mapped_column(Text)
     refund_amount: Mapped[int] = mapped_column(BigInteger)
     refund_status: Mapped[str] = mapped_column(Text, default="REQUESTED")
+    requested_at: Mapped[datetime | None] = _ts(server_default=FetchedValue())
+    processed_at: Mapped[datetime | None] = _ts()      # 환불 완료·거절 처리 시각
 
 
 # ───────────────────────── 팀 DB: 상담 ─────────────────────────

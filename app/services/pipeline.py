@@ -1,8 +1,9 @@
 """고객 질문 하나의 AI 처리 흐름
 
-    고객 질문 (AI 처리 중) → AI 서버 (분류 + 정책 검색 + 답변 초안, 이전 대화·고른 주문 포함) → 자동답변 판단
-        ├─ 신뢰도 기준 이상 → 챗봇 답변 전송 (ai_response status=SENT, 자동) → 자동 종료 타이머 시작
-        └─ 기준 미만 등   → 초안만 저장 (ai_response status=REVIEW_PENDING), 고객 화면엔 '담당자에게 전달했어요' 안내
+    고객 질문 (AI 처리 중) → AI 서버 (분류 + 정책 검색 + 답변 초안 + 자동답변 판단, 이전 대화·고객 상황 포함) → 판단 확인
+        ├─ 자동 (AI 답변·안내문) → 챗봇 답변 전송 (ai_response status=SENT, 자동) → 자동 종료 타이머 시작
+        └─ 검토               → 초안만 저장 (ai_response status=REVIEW_PENDING), 고객 화면엔 '담당자에게 전달했어요' 안내
+    판단 규칙은 services/decision.py, 고객 상황(고른 주문의 상태)은 services/customer_context.py
                              (입력은 계속 가능, 타이머 멈춤 → 관리자 답변이 같은 채팅에 붙음)
 
 AI 답변에 치환자({{주문번호}} 등)가 있으면 팀 DB 값으로 채운 뒤 저장·전송합니다 (services/placeholders.py).
@@ -37,9 +38,9 @@ from app.models import (
     RetrievedPolicy,
     utcnow,
 )
-from app.plugins.ai_client import AIRequest, AIResult, HistoryItem, OrderContext, get_ai_client
-from app.plugins.order_source import product_name
+from app.plugins.ai_client import AIRequest, AIResult, HistoryItem, get_ai_client
 from app.services.conversations import chat_no, chat_order, question_status, transcript
+from app.services.customer_context import order_context
 from app.services.decision import decide
 from app.services.placeholders import fill as fill_placeholders
 from app.services.placeholders import latest_order
@@ -138,9 +139,8 @@ def _process_one(question_id: int) -> None:
         if q is None:
             return
         conv = q.conversation
-        o = chat_order(conv)
-        order = OrderContext(order_no=o.order_no, product_name=product_name(o)) if o else None
-        request = AIRequest(inquiry_no=chat_no(conv), question=q.content, history=_history(conv, q), order=order)
+        request = AIRequest(inquiry_no=chat_no(conv), question=q.content, history=_history(conv, q),
+                            context=order_context(chat_order(conv)))
 
     # AI 서버 호출 (DB 연결을 잡고 있지 않은 상태로 — 오래 걸릴 수 있음)
     result: AIResult | None = None
@@ -178,7 +178,8 @@ def _process_one(question_id: int) -> None:
             intent_confidence=_confidence(result.intent_confidence) if result else None,
             auto_response_allowed=decision.auto_send,
             decision_reason=reason_text(decision.reasons),
-            decision_rule_version=f"backend-v1 (min_confidence={s.review_min_confidence})",
+            decision_rule_version=((result.routing_version or "ai-server") if result and result.route
+                                   else f"backend-v1 (min_confidence={s.review_min_confidence})"),
             analysis_model=(result.model or "unknown") if result else "ai-error",
             created_at=now,
         )

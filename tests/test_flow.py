@@ -88,7 +88,7 @@
 #     assert d["status_code"] == "CHATTING" and d["status_label"] == "상담 중"
 #     assert d["input_locked"] is False and d["auto_close_at"] is not None
 #     assert d["category"] == "배송"                               # 화면용 유형
-#     assert seen["requests"][0].order.product_name == "무선 블루투스 이어폰 Pro"   # AI 서버에 고른 상품 전달
+#     assert seen["requests"][0].context["product_name"] == "무선 블루투스 이어폰 Pro"   # AI 서버에 고른 주문의 상황 전달
 
 #     r = _send(client, customer_headers, d["inquiry_no"], "결제 수단은 카드만 되나요?")
 #     assert r.status_code == 201, r.text
@@ -493,7 +493,7 @@ def test_auto_answer_chat_with_order(client, customer_headers, monkeypatch):
     assert d["status_code"] == "CHATTING" and d["status_label"] == "상담 중"
     assert d["input_locked"] is False and d["auto_close_at"] is not None
     assert d["category"] == "배송"                               # 화면용 유형
-    assert seen["requests"][0].order.product_name == "무선 블루투스 이어폰 Pro"   # AI 서버에 고른 상품 전달
+    assert seen["requests"][0].context["product_name"] == "무선 블루투스 이어폰 Pro"   # AI 서버에 고른 주문의 상황 전달
 
     r = _send(client, customer_headers, d["inquiry_no"], "결제 수단은 카드만 되나요?")
     assert r.status_code == 201, r.text

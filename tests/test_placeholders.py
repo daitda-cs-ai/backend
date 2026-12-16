@@ -20,7 +20,7 @@ LATEST_ORDER = "20241210-1234567"
 @pytest.fixture
 def ai_answers(monkeypatch):
     def use(answer: str) -> None:
-        monkeypatch.setattr(http_ai.httpx, "post", FakeAIServer(answer).post)
+        monkeypatch.setattr(http_ai.httpx, "post", FakeAIServer(answer, "v1").post)   # 기본 형식 v1
         monkeypatch.setattr("app.services.pipeline.get_ai_client", lambda: HttpAIClient())
     return use
 
