@@ -1,15 +1,16 @@
-"""실제 AI 서버 호출 (.env: AI_MODE=http, AI_SERVER_URL=..., AI_SERVER_FORMAT=chat | v1).
+"""실제 AI 서버 호출 (.env: AI_MODE=http, AI_SERVER_URL=..., AI_SERVER_FORMAT=v1 | chat).
 
-chat (기본) — 팀 AI 서버 ddongzz/cs_chatbot 의 api/main.py
+v1 (기본) — docs/AI_SERVER_CONTRACT.md 형식 POST {AI_SERVER_URL}/v1/answer (daitda-cs-ai/ai-server api/main.py)
+    AI 서버가 분류·신뢰도·근거와 자동답변 판단(route)을 모두 줌. 고객 상황(context)과 이전 대화를 함께 보냄
+
+chat (옛 형식, 팀 프로젝트 때의 AI 서버) — 팀 AI 서버 ddongzz/cs_chatbot 의 api/main.py
     POST {AI_SERVER_URL}/chat   {"query": 질문, "user_id": 문의번호}
     → {"answer": 답변, "referenced_context": 참고 약관(검색된 조각 3개를 이은 글), "processing_time": 초}
     AI 서버가 카테고리·의도·신뢰도를 주지 않아서 백엔드가 채웁니다 (응답에 그 값이 있으면 응답 값을 씀).
     - 카테고리·의도·신뢰도: 질문 키워드 분류 (mock_ai.classify와 같은 규칙)
     - AI가 '약관에서 찾을 수 없다'고 답하면 신뢰도를 낮춰 관리자 검토로 보냄
     - 근거: referenced_context를 그대로 1개로 넘김. 팀 DB 정책 조각 번호가 없어서 retrieved_policy에는 남지 않음
-    이전 대화(history)와 고른 주문(order)은 /chat이 받지 않아서 보내지 않습니다.
-
-v1 — docs/AI_SERVER_CONTRACT.md 형식 POST {AI_SERVER_URL}/v1/answer (AI 서버가 분류·신뢰도·근거를 모두 줌)
+    이전 대화(history)와 고객 상황(context)은 /chat이 받지 않아서 보내지 않습니다.
 """
 import httpx
 

@@ -36,12 +36,14 @@ class Settings(BaseSettings):
     # AI 서버
     ai_mode: Literal["mock", "http"] = "mock"
     ai_server_url: str = "http://localhost:9000"
-    # AI 서버 형식: chat = 팀 AI 서버(ddongzz/cs_chatbot)의 POST /chat, v1 = docs/AI_SERVER_CONTRACT.md의 POST /v1/answer
-    ai_server_format: Literal["chat", "v1"] = "chat"
+    # AI 서버 형식: v1 = docs/AI_SERVER_CONTRACT.md의 POST /v1/answer (자동답변 판단 포함, 기본)
+    #              chat = 팀 프로젝트 때의 AI 서버(ddongzz/cs_chatbot) POST /chat (분류·판단 없음 → 키워드 신뢰도)
+    ai_server_format: Literal["chat", "v1"] = "v1"
     ai_timeout_seconds: float = 120
     ai_history_messages: int = 6          # AI 서버에 함께 보낼 이전 대화 개수 (0이면 안 보냄)
 
-    # 자동답변 판단 — 신뢰도 기준 (이 값 이상이면 자동답변, 미만이면 관리자 검토)
+    # 자동답변 판단 — AI 서버가 판단(route)을 주면 그대로 따름 (services/decision.py).
+    # 아래 신뢰도 기준과 추가 규칙은 판단이 없을 때(가짜 AI mock, 옛 /chat 형식)만 씀
     review_min_confidence: float = 0.8
     # 아래 규칙은 코드에 남겨두되 기본은 꺼짐 (.env에서 true로 바꾸면 켜짐)
     review_low_retrieval_enabled: bool = False

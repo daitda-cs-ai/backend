@@ -120,6 +120,17 @@ class ReviewReason(str, Enum):
     INVALID_CLASSIFICATION = "INVALID_CLASSIFICATION"
     AI_ERROR = "AI_ERROR"
     UNFILLED_PLACEHOLDER = "UNFILLED_PLACEHOLDER"
+    # AI 서버의 자동답변 판단 (ai-server src/cs_chatbot/situation_rules.py, routing.py)
+    RULE_R1 = "R1"
+    RULE_R2 = "R2"
+    RULE_R3 = "R3"
+    RULE_R4 = "R4"
+    RULE_R5 = "R5"
+    RULE_R6 = "R6"
+    RULE_R7 = "R7"
+    NO_POLICY_BASIS = "NO_POLICY_BASIS"
+    ANSWER_NOT_FOUND = "ANSWER_NOT_FOUND"
+    AI_REVIEW = "AI_REVIEW"
 
 
 REVIEW_REASON_LABELS = {
@@ -132,4 +143,15 @@ REVIEW_REASON_LABELS = {
     ReviewReason.INVALID_CLASSIFICATION: "정의되지 않은 유형·의도",
     ReviewReason.AI_ERROR: "AI 서버 오류",
     ReviewReason.UNFILLED_PLACEHOLDER: "채우지 못한 빈칸이 있음",
+    # 상황 규칙 = 운영정책 v2 'AI 응답 가이드라인' 4번 (담당자 확인 문의)
+    ReviewReason.RULE_R1: "상품 준비 중 주문의 취소 요청",
+    ReviewReason.RULE_R2: "반품 거절에 대한 문의",
+    ReviewReason.RULE_R3: "이중 결제 의심",
+    ReviewReason.RULE_R4: "배송 완료인데 받지 못한 상품",
+    ReviewReason.RULE_R5: "미성년자 계약 취소",
+    ReviewReason.RULE_R6: "분쟁 조정",
+    ReviewReason.RULE_R7: "오입금",
+    ReviewReason.NO_POLICY_BASIS: "정책에 근거 없는 쇼핑 문의",
+    ReviewReason.ANSWER_NOT_FOUND: "AI가 약관에서 답을 찾지 못함",
+    ReviewReason.AI_REVIEW: "AI 서버가 검토로 판단",
 }
