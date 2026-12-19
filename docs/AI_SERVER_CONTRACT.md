@@ -94,9 +94,10 @@ AI 서버([daitda-cs-ai/ai-server](https://github.com/daitda-cs-ai/ai-server) `a
 | `R5` | 미성년자 계약 취소 | 9장 |
 | `R6` | 분쟁 조정 | 10장 |
 | `R7` | 오입금 | 2.2항 |
-| `NO_POLICY_BASIS` | 정책에 근거 없는 쇼핑 문의 (검색 점수 낮음 + 쇼핑 관련) | — |
+| `NO_POLICY_BASIS` | 정책에 근거 없는 쇼핑 문의 (검색 점수 낮음 + 쇼핑 관련, 또는 이전 대화가 있는 채팅의 이어지는 질문) | — |
 | `LOW_CONFIDENCE` | 분류 신뢰도 기준 미만 | — |
 | `ANSWER_NOT_FOUND` | AI가 약관에서 답을 찾지 못함 | — |
+| `OFF_POLICY_PHRASE` | 답변에 정책에 없는 표현이 있음 (학습 데이터에서 온 다른 쇼핑몰의 환불 사유 목록 등, ai-server `situation_rules.OFF_POLICY_PHRASES`). 이미 검토로 가는 질문이면 다른 이유 뒤에 덧붙음 | — |
 
 모르는 코드는 'AI 서버가 검토로 판단'으로 기록합니다.
 

@@ -130,6 +130,7 @@ class ReviewReason(str, Enum):
     RULE_R7 = "R7"
     NO_POLICY_BASIS = "NO_POLICY_BASIS"
     ANSWER_NOT_FOUND = "ANSWER_NOT_FOUND"
+    OFF_POLICY_PHRASE = "OFF_POLICY_PHRASE"
     AI_REVIEW = "AI_REVIEW"
 
 
@@ -153,5 +154,6 @@ REVIEW_REASON_LABELS = {
     ReviewReason.RULE_R7: "오입금",
     ReviewReason.NO_POLICY_BASIS: "정책에 근거 없는 쇼핑 문의",
     ReviewReason.ANSWER_NOT_FOUND: "AI가 약관에서 답을 찾지 못함",
+    ReviewReason.OFF_POLICY_PHRASE: "답변에 정책에 없는 표현이 있음",
     ReviewReason.AI_REVIEW: "AI 서버가 검토로 판단",
 }

@@ -119,6 +119,9 @@ def test_v1_route_is_followed():
     d = decide(_v1(route="REVIEW", review_reasons=["R1", "NO_POLICY_BASIS", "SOMETHING_NEW"]), None, s)
     assert not d.auto_send and d.reasons == [ReviewReason.RULE_R1, ReviewReason.NO_POLICY_BASIS, ReviewReason.AI_REVIEW]
     assert decide(_v1(route="REVIEW"), None, s).reasons == [ReviewReason.AI_REVIEW]
+    # 답변에 정책에 없는 표현(학습 데이터 오염 문구)이 있으면 AI 서버가 이유를 덧붙임 (ai-server 2026-12-17)
+    d = decide(_v1(route="REVIEW", review_reasons=["LOW_CONFIDENCE", "OFF_POLICY_PHRASE"]), None, s)
+    assert d.reasons == [ReviewReason.LOW_CONFIDENCE, ReviewReason.OFF_POLICY_PHRASE]
     # 정해진 안내문은 신뢰도가 낮아도 자동 전송 (분류와 상관없는 답이라서)
     assert decide(_v1(route="OUT_OF_SCOPE", category_confidence=0.3, intent_confidence=0.2), None, s).auto_send
     assert decide(_v1(route="CONTENTLESS", category_confidence=0.3, intent_confidence=0.2), None, s).auto_send
